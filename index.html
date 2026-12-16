@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a12">
+<title>DysPlay — Comprendre les consignes</title>
+<link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">Dys</span>Play</div>
+  <div class="tag">Comprendre les consignes, pas à pas</div>
+  <div class="tools">
+    <button class="chip" id="btnVoice">🎙️ Voix</button>
+    <button class="chip" id="btnFontUp">A+</button>
+    <button class="chip" id="btnFontDown">A−</button>
+  </div>
+</header>
+<nav class="tabs">
+  <button class="tab on" data-tab="verbes">💬 Verbes de consigne</button>
+  <button class="tab" data-tab="lexique">🔑 Mots clés</button>
+  <button class="tab" data-tab="clair">🪜 Mode Clair</button>
+</nav>
+<main>
+  <section id="sec-verbes" class="sec on">
+    <input id="searchVerbes" class="search" type="search" placeholder="Chercher un verbe… (ex. justifier)">
+    <div id="listVerbes" class="cards"></div>
+  </section>
+  <section id="sec-lexique" class="sec">
+    <select id="selMat" class="sel"></select>
+    <div id="listLexique" class="cards"></div>
+  </section>
+  <section id="sec-clair" class="sec">
+    <label class="lbl" for="txtConsigne">Colle ou écris la consigne ici :</label>
+    <textarea id="txtConsigne" rows="4" placeholder="Ex. : Lis le document puis décris le graphique. Justifie ta réponse avec les valeurs du tableau."></textarea>
+    <button class="btn big" id="btnDecoupe">🪜 Découper en étapes</button>
+    <div id="clairOut"></div>
+  </section>
+</main>
+<footer class="foot">DysPlay v1 · L'original reste toujours affiché</footer>
+<script src="js/data.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+</body>
+</html>
