@@ -106,21 +106,49 @@
   selMat.onchange = renderLexique;
   renderLexique();
 
-  var btnDecoupe = document.getElementById('btnDecoupe');
-  var clairOut = document.getElementById('clairOut');
+
+  var ACT_RE = /\s+(?:et|ou)\s+(?=(?:en\s+(?:vert|bleu|rouge|noir|jaune|orange|violet|rose|gris|gras|pointillés?)\b)|(?:[a-zàâçéèêëîïôûùü]+(?:ez|er))\b|(?:puis\b|ensuite\b|alors\b|enfin\b))/gi;
+  function lastImperative(s){
+    var words = s.split(/\s+/).filter(function(w){ return /ez$/i.test(w); });
+    return words.length ? words[words.length - 1].replace(/[.,;:!?]$/, '') : null;
+  }
+  function addPiece(piece, out){
+    piece = piece.trim().replace(/^[,:]?\s*/, '').replace(/^\d+[.)]\s*/, '');
+    if (piece.length < 2) return;
+    var m = piece.match(/^(?:et|ou)\s+(en\s+(?:vert|bleu|rouge|noir|jaune|orange|violet|rose|gris|gras|pointillés?))\b(.*)$/i);
+    if (m) {
+      var v = lastImperative(out.length ? out[out.length - 1] : '');
+      piece = (v ? v + ' ' : '') + m[1] + m[2];
+    } else piece = piece.replace(/^(?:et|ou)\s+/i, '');
+    if (piece.length > 1) out.push(piece);
+  }
   function splitSteps(t){
     t = t.replace(/\s+/g, ' ').trim();
     if (!t) return [];
-    var parts = t.split(/(?<=[.!?;:])\s+|\s+(?=puis\b|ensuite\b|alors\b|enfin\b|après\b)/i).filter(function(s){ return s.trim().length > 1; });
+    var parts = t.split(/(?<=[.!?;:])\s+|\s+(?=puis\b|ensuite\b|alors\b|enfin\b|après\b)/i)
+      .map(function(s){ return s.trim().replace(/^\d+[.)]\s*/, ''); })
+      .filter(function(s){ return s.length > 1; });
     var out = [];
     parts.forEach(function(p){
-      p = p.trim();
-      if (p.length > 110) {
-        p.split(/,\s+(?=puis\b|ensuite\b|et\b|alors\b)/i).forEach(function(x){ if (x.trim().length > 1) out.push(x.trim().replace(/^\d+[.)]\s*/, '')); });
-      } else out.push(p.replace(/^\d+[.)]\s*/, ''));
+      ACT_RE.lastIndex = 0;
+      var cuts = [], m;
+      while ((m = ACT_RE.exec(p)) !== null) cuts.push(m.index);
+      if (cuts.length) {
+        var prev = 0;
+        cuts.forEach(function(ci){
+          addPiece(p.slice(prev, ci), out);
+          prev = ci;
+        });
+        addPiece(p.slice(prev), out);
+      } else if (p.length > 110) {
+        p.split(/,\s+(?=puis\b|ensuite\b|et\b|alors\b)/i).forEach(function(x){ if (x.trim().length > 1) out.push(x.trim()); });
+      } else out.push(p);
     });
     return out;
   }
+
+  var btnDecoupe = document.getElementById('btnDecoupe');
+  var clairOut = document.getElementById('clairOut');
   btnDecoupe.onclick = function(){
     var t = document.getElementById('txtConsigne').value;
     var steps = splitSteps(t);
