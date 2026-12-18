@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a12">
 <title>DysPlay — Comprendre les consignes</title>
-<link rel="stylesheet" href="css/style.css?v=1">
+<link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
 <header class="top">
@@ -21,6 +21,7 @@
   <button class="tab on" data-tab="verbes">💬 Verbes de consigne</button>
   <button class="tab" data-tab="lexique">🔑 Mots clés</button>
   <button class="tab" data-tab="clair">🪜 Mode Clair</button>
+  <button class="tab" data-tab="beta">🧪 Chat BetaTest</button>
 </nav>
 <main>
   <section id="sec-verbes" class="sec on">
@@ -37,9 +38,23 @@
     <button class="btn big" id="btnDecoupe">🪜 Découper en étapes</button>
     <div id="clairOut"></div>
   </section>
+  <section id="sec-beta" class="sec">
+    <label class="lbl" for="selBetaType">Chat BetaTest — note une remarque ou une idée d'amélioration :</label>
+    <select id="selBetaType" class="sel">
+      <option value="Remarque">💬 Remarque</option>
+      <option value="Amélioration">💡 Amélioration</option>
+    </select>
+    <textarea id="txtBeta" rows="3" placeholder="Ex. : Le bouton écouter ne marche pas sur iPad. / On pourrait ajouter les verbes de maths."></textarea>
+    <button class="btn big" id="btnBetaAdd">➕ Enregistrer</button>
+    <div id="betaOut" class="cards" style="margin-top:1rem"></div>
+    <div style="display:flex;gap:.6rem;margin-top:1rem">
+      <button class="chip" id="btnBetaExport">⬇️ Exporter en .txt</button>
+      <button class="chip" id="btnBetaClear">🗑️ Tout effacer</button>
+    </div>
+  </section>
 </main>
 <footer class="foot">DysPlay v1 · L'original reste toujours affiché</footer>
-<script src="js/data.js?v=1"></script>
-<script src="js/app.js?v=1"></script>
+<script src="js/data.js?v=2"></script>
+<script src="js/app.js?v=2"></script>
 </body>
 </html>

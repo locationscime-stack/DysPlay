@@ -142,4 +142,57 @@
     all.onclick = function(){ speak(steps.map(function(s, i){ return 'Étape ' + (i + 1) + '. ' + s; }).join(' ')); };
     clairOut.appendChild(all);
   };
+
+  var BETA_KEY = 'dysplay-beta-v1';
+  function loadBeta(){ try { return JSON.parse(localStorage.getItem(BETA_KEY) || '[]'); } catch(e){ return []; } }
+  function saveBeta(a){ try { localStorage.setItem(BETA_KEY, JSON.stringify(a)); } catch(e){} }
+  var betaOut = document.getElementById('betaOut');
+  function renderBeta(){
+    var arr = loadBeta();
+    betaOut.innerHTML = '';
+    if (!arr.length) { betaOut.innerHTML = '<p class="vex">Aucune note pour le moment.</p>'; return; }
+    arr.forEach(function(e, i){
+      var c = document.createElement('div'); c.className = 'vcard';
+      var h = document.createElement('div'); h.className = 'vhead';
+      var nm = document.createElement('span'); nm.className = 'vname';
+      nm.textContent = (e.type === 'Amélioration' ? '💡' : '💬') + ' ' + e.type;
+      var del = document.createElement('button'); del.className = 'speak'; del.type = 'button'; del.textContent = '✖';
+      del.title = 'Supprimer cette note';
+      del.onclick = function(){ var a = loadBeta(); a.splice(i, 1); saveBeta(a); renderBeta(); };
+      h.appendChild(nm); h.appendChild(del);
+      var d1 = document.createElement('div'); d1.className = 'vdef'; d1.textContent = e.text;
+      var d2 = document.createElement('div'); d2.className = 'vex'; d2.textContent = new Date(e.date).toLocaleString('fr-FR');
+      c.appendChild(h); c.appendChild(d1); c.appendChild(d2);
+      betaOut.appendChild(c);
+    });
+  }
+  document.getElementById('btnBetaAdd').onclick = function(){
+    var t = document.getElementById('txtBeta').value.trim();
+    if (!t) { alert('Écris d\u2019abord ta remarque.'); return; }
+    var a = loadBeta();
+    a.unshift({ type: document.getElementById('selBetaType').value, text: t, date: Date.now() });
+    saveBeta(a);
+    document.getElementById('txtBeta').value = '';
+    renderBeta();
+  };
+  document.getElementById('btnBetaExport').onclick = function(){
+    var a = loadBeta();
+    if (!a.length) { alert('Rien à exporter.'); return; }
+    var lines = ['DysPlay — Chat BetaTest', '=======================', ''];
+    a.slice().reverse().forEach(function(e){
+      lines.push('[' + new Date(e.date).toLocaleString('fr-FR') + '] ' + e.type.toUpperCase());
+      lines.push(e.text);
+      lines.push('');
+    });
+    var blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url; link.download = 'dysplay-betatest.txt';
+    document.body.appendChild(link); link.click(); document.body.removeChild(link);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  };
+  document.getElementById('btnBetaClear').onclick = function(){
+    if (confirm('Effacer toutes les notes ?')) { saveBeta([]); renderBeta(); }
+  };
+  renderBeta();
 })();
