@@ -106,7 +106,6 @@
   selMat.onchange = renderLexique;
   renderLexique();
 
-
   var ACT_RE = /\s+(?:et|ou)\s+(?=(?:en\s+(?:vert|bleu|rouge|noir|jaune|orange|violet|rose|gris|gras|pointillés?)\b)|(?:[a-zàâçéèêëîïôûùü]+(?:ez|er))\b|(?:puis\b|ensuite\b|alors\b|enfin\b))/gi;
   function lastImperative(s){
     var words = s.split(/\s+/).filter(function(w){ return /ez$/i.test(w); });
@@ -146,29 +145,111 @@
     });
     return out;
   }
-
-  var btnDecoupe = document.getElementById('btnDecoupe');
-  var clairOut = document.getElementById('clairOut');
-  btnDecoupe.onclick = function(){
-    var t = document.getElementById('txtConsigne').value;
-    var steps = splitSteps(t);
-    clairOut.innerHTML = '';
-    if (!steps.length) { clairOut.innerHTML = '<p class="vex">Écris d\u2019abord une consigne à découper.</p>'; return; }
-    var orig = document.createElement('div'); orig.className = 'orig';
-    orig.innerHTML = '<b>Consigne d\u2019origine :</b><br>' + esc(t);
-    clairOut.appendChild(orig);
+  function buildSteps(container, steps, origText){
+    container.innerHTML = '';
+    if (!steps.length) { container.innerHTML = '<p class="vex">Aucune consigne détectée.</p>'; return; }
+    if (origText) {
+      var orig = document.createElement('div'); orig.className = 'orig';
+      orig.innerHTML = '<b>Consigne d\u2019origine :</b><br>' + esc(origText);
+      container.appendChild(orig);
+    }
     steps.forEach(function(s, i){
       var d = document.createElement('div'); d.className = 'step';
       var cb = document.createElement('input'); cb.type = 'checkbox';
       cb.onchange = function(){ d.classList.toggle('done', cb.checked); };
       var tx = document.createElement('span'); tx.className = 'steptxt'; tx.textContent = (i + 1) + '. ' + s;
       d.appendChild(cb); d.appendChild(tx); d.appendChild(speakBtn((i + 1) + '. ' + s));
-      clairOut.appendChild(d);
+      container.appendChild(d);
     });
     var all = document.createElement('button'); all.className = 'btn big'; all.type = 'button';
     all.style.marginTop = '0.9rem'; all.textContent = '🔊 Tout écouter';
     all.onclick = function(){ speak(steps.map(function(s, i){ return 'Étape ' + (i + 1) + '. ' + s; }).join(' ')); };
-    clairOut.appendChild(all);
+    container.appendChild(all);
+  }
+
+  var btnDecoupe = document.getElementById('btnDecoupe');
+  var clairOut = document.getElementById('clairOut');
+  btnDecoupe.onclick = function(){
+    buildSteps(clairOut, splitSteps(document.getElementById('txtConsigne').value), document.getElementById('txtConsigne').value);
+  };
+
+  var photos = [];
+  var inpPhotos = document.getElementById('inpPhotos');
+  var photoThumbs = document.getElementById('photoThumbs');
+  var photoStatus = document.getElementById('photoStatus');
+  var photoOut = document.getElementById('photoOut');
+  var btnPhotoAnalyse = document.getElementById('btnPhotoAnalyse');
+  function renderThumbs(){
+    photoThumbs.innerHTML = '';
+    photos.forEach(function(p, i){
+      var w = document.createElement('div'); w.style.position = 'relative';
+      var img = document.createElement('img');
+      img.src = p.dataUrl; img.alt = 'Photo ' + (i + 1);
+      img.style.width = '84px'; img.style.height = '84px'; img.style.objectFit = 'cover';
+      img.style.borderRadius = '10px'; img.style.border = '1px solid #34344e';
+      var del = document.createElement('button'); del.className = 'speak'; del.type = 'button'; del.textContent = '✖';
+      del.title = 'Retirer cette photo';
+      del.style.position = 'absolute'; del.style.top = '-8px'; del.style.right = '-8px'; del.style.padding = '.15rem .4rem';
+      del.onclick = function(){ photos.splice(i, 1); renderThumbs(); };
+      w.appendChild(img); w.appendChild(del);
+      photoThumbs.appendChild(w);
+    });
+  }
+  inpPhotos.onchange = function(e){
+    var files = Array.prototype.slice.call(e.target.files || []);
+    files.forEach(function(f){
+      if (photos.length >= 5) return;
+      var rd = new FileReader();
+      rd.onload = function(){ if (photos.length < 5) { photos.push({ dataUrl: rd.result }); renderThumbs(); } };
+      rd.readAsDataURL(f);
+    });
+    inpPhotos.value = '';
+  };
+  function addPhotoCard(i, txt){
+    var c = document.createElement('div'); c.className = 'vcard'; c.style.marginTop = '0.9rem';
+    var h = document.createElement('div'); h.className = 'vhead';
+    var nm = document.createElement('span'); nm.className = 'vname'; nm.textContent = '📷 Photo ' + (i + 1);
+    h.appendChild(nm);
+    var ta = document.createElement('textarea');
+    ta.rows = 5; ta.value = txt;
+    ta.placeholder = 'Texte détecté — tu peux le corriger ici avant de le mettre en forme.';
+    var b = document.createElement('button'); b.className = 'btn big'; b.type = 'button';
+    b.style.marginTop = '.6rem'; b.textContent = '🪜 Mettre en forme selon la méthode';
+    b.onclick = function(){
+      var zone = document.createElement('div');
+      buildSteps(zone, splitSteps(ta.value), null);
+      var old = c.querySelector('.stepsZone');
+      if (old) old.remove();
+      zone.className = 'stepsZone';
+      c.appendChild(zone);
+    };
+    c.appendChild(h); c.appendChild(ta); c.appendChild(b);
+    photoOut.appendChild(c);
+  }
+  btnPhotoAnalyse.onclick = function(){
+    if (!photos.length) { alert('Ajoute d\u2019abord une photo.'); return; }
+    if (!window.Tesseract) { photoStatus.textContent = 'Le moteur de lecture de photos n\u2019est pas chargé. Connecte-toi à internet puis recharge la page (téléchargement uniquement au premier usage).'; return; }
+    btnPhotoAnalyse.disabled = true;
+    photoOut.innerHTML = '';
+    var i = 0;
+    function next(){
+      if (i >= photos.length) {
+        photoStatus.textContent = 'Analyse terminée. Vérifie le texte détecté, corrige-le si besoin, puis mets-le en forme.';
+        btnPhotoAnalyse.disabled = false;
+        return;
+      }
+      var idx = i++;
+      photoStatus.textContent = 'Lecture de la photo ' + idx + '/' + photos.length + '… (quelques secondes)';
+      window.Tesseract.recognize(photos[idx].dataUrl, 'fra').then(function(res){
+        var txt = (res && res.data && res.data.text ? res.data.text : '').replace(/[ \t]+\n/g, '\n').trim();
+        addPhotoCard(idx, txt);
+        next();
+      }).catch(function(){
+        addPhotoCard(idx, '');
+        next();
+      });
+    }
+    next();
   };
 
   var BETA_KEY = 'dysplay-beta-v1';
