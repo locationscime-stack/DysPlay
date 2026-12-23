@@ -1,14 +1,14 @@
 // Serveur Render — DysPlay complet : site statique + proxy OCR Mistral
-// Compteur test : le service s'arrete le 22 janvier 2027 (30 jours a partir du 23/12/2026).
+// Compteur test : 30 jours a partir du 23/12/2026 11:07 (heure de Paris) -> coupure le 22/01/2027.
 var express = require('express');
 var path = require('path');
 var app = express();
 app.use(express.json({ limit: '15mb' }));
 
-// Site statique servi depuis la racine du repo (index.html, css/, js/)
 app.use(express.static(path.join(__dirname)));
 
-var TRIAL_END = new Date('2027-01-22T00:00:00Z').getTime();
+var TRIAL_START = new Date('2026-12-23T11:07:00+01:00').getTime();
+var TRIAL_END = TRIAL_START + 30 * 86400000;
 var calls = 0;
 
 function trialState() {
