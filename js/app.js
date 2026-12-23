@@ -173,7 +173,7 @@
     buildSteps(clairOut, splitSteps(document.getElementById('txtConsigne').value), document.getElementById('txtConsigne').value);
   };
 
-  var OCR_API = 'https://dysplay-nvhl.onrender.com/api/ocr';
+  var OCR_API = '/api/ocr';
   var photos = [];
   var inpPhotos = document.getElementById('inpPhotos');
   var photoThumbs = document.getElementById('photoThumbs');
@@ -181,14 +181,14 @@
   var photoOut = document.getElementById('photoOut');
   var btnPhotoAnalyse = document.getElementById('btnPhotoAnalyse');
   function updateTrial(){
-    fetch(OCR_API.replace('/api/ocr', '/api/status')).then(function(r){ return r.json(); }).then(function(j){
+    fetch('/api/status').then(function(r){ return r.json(); }).then(function(j){
       var el = document.getElementById('photoTrial');
       if (!el) return;
       if (j.active) el.textContent = '🧪 Test API : ' + j.joursRestants + ' jour' + (j.joursRestants > 1 ? 's' : '') + ' restant' + (j.joursRestants > 1 ? 's' : '') + ' · ' + j.appels + ' appel' + (j.appels > 1 ? 's' : '');
       else el.textContent = '⛔ Période de test terminée : le scan Mistral est coupé. Utilise le scan local.';
     }).catch(function(){
       var el = document.getElementById('photoTrial');
-      if (el) el.textContent = 'Compteur test : proxy injoignable (réveil Render…).';
+      if (el) el.textContent = 'Compteur test : serveur injoignable.';
     });
   }
   updateTrial();
@@ -280,7 +280,7 @@
         next();
       }).catch(function(){
         if (mode === 'mistral') {
-          photoStatus.textContent = 'Proxy Mistral indisponible — bascule sur le scan local (Tesseract).';
+          photoStatus.textContent = 'Scan Mistral indisponible — bascule sur le scan local (Tesseract).';
           mode = 'local';
         }
         ocrLocal(photos[idx].dataUrl).then(function(txt){
