@@ -39,8 +39,7 @@
     document.documentElement.style.setProperty('--fs', String(f));
   }
   var fs = 1;
-  try { fs = pa
-rseFloat(localStorage.getItem(FS_KEY) || '1') || 1; } catch(e){}
+  try { fs = parseFloat(localStorage.getItem(FS_KEY) || '1') || 1; } catch(e){}
   setFs(fs);
   document.getElementById('btnFontUp').onclick = function(){ fs = Math.min(1.5, fs + 0.1); setFs(fs); };
   document.getElementById('btnFontDown').onclick = function(){ fs = Math.max(0.85, fs - 0.1); setFs(fs); };
@@ -77,8 +76,7 @@ rseFloat(localStorage.getItem(FS_KEY) || '1') || 1; } catch(e){}
       h.appendChild(ic); h.appendChild(nm); h.appendChild(speakBtn(vb.v + '. ' + vb.def + ' Exemple : ' + vb.ex));
       var d1 = document.createElement('div'); d1.className = 'vdef'; d1.textContent = vb.def;
       var d2 = document.createElement('div'); d2.className = 'vex'; d2.textContent = 'Exemple : ' + vb.ex;
-      c.appendChild(h); c.ap
-pendChild(d1); c.appendChild(d2);
+      c.appendChild(h); c.appendChild(d1); c.appendChild(d2);
       listVerbes.appendChild(c);
     });
     if (!listVerbes.children.length) listVerbes.innerHTML = '<p class="vex">Aucun verbe trouvé.</p>';
@@ -118,8 +116,7 @@ pendChild(d1); c.appendChild(d2);
     if (piece.length < 2) return;
     var m = piece.match(/^(?:et|ou)\s+(en\s+(?:vert|bleu|rouge|noir|jaune|orange|violet|rose|gris|gras|pointillés?))\b(.*)$/i);
     if (m) {
-      var v = lastImperative(out.length ? out[ou
-t.length - 1] : '');
+      var v = lastImperative(out.length ? out[out.length - 1] : '');
       piece = (v ? v + ' ' : '') + m[1] + m[2];
     } else piece = piece.replace(/^(?:et|ou)\s+/i, '');
     if (piece.length > 1) out.push(piece);
@@ -164,8 +161,7 @@ t.length - 1] : '');
       d.appendChild(cb); d.appendChild(tx); d.appendChild(speakBtn((i + 1) + '. ' + s));
       container.appendChild(d);
     });
-    var all = document.createElement('button'); all.className 
-= 'btn big'; all.type = 'button';
+    var all = document.createElement('button'); all.className = 'btn big'; all.type = 'button';
     all.style.marginTop = '0.9rem'; all.textContent = '🔊 Tout écouter';
     all.onclick = function(){ speak(steps.map(function(s, i){ return 'Étape ' + (i + 1) + '. ' + s; }).join(' ')); };
     container.appendChild(all);
@@ -187,12 +183,12 @@ t.length - 1] : '');
   function updateTrial(){
     fetch('/api/status').then(function(r){ return r.json(); }).then(function(j){
       var el = document.getElementById('photoTrial');
-      var chip = document.getElementById('globalTrial');
+      var foot = document.getElementById('footTrial');
       var txt = j.active
         ? '🧪 Test : ' + j.joursRestants + ' jour' + (j.joursRestants > 1 ? 's' : '') + ' restant' + (j.joursRestants > 1 ? 's' : '') + ' · ' + j.appels + ' appel' + (j.appels > 1 ? 's' : '')
         : '⛔ Test terminé : scan Mistral coupé';
       if (el) el.textContent = j.active ? txt + ' — le scan local reste disponible.' : '⛔ Période de test terminée : le scan Mistral est coupé. Utilise le scan local.';
-      if (chip) chip.textContent = txt;
+      if (foot) foot.textContent = txt;
     }).catch(function(){
       var el = document.getElementById('photoTrial');
       if (el) el.textContent = 'Compteur test : serveur injoignable.';
@@ -206,8 +202,7 @@ t.length - 1] : '');
       var img = document.createElement('img');
       img.src = p.dataUrl; img.alt = 'Photo ' + (i + 1);
       img.style.width = '84px'; img.style.height = '84px'; img.style.objectFit = 'cover';
-      img.style.borderRadius = '10px'; img.style.bo
-rder = '1px solid #34344e';
+      img.style.borderRadius = '10px'; img.style.border = '1px solid #34344e';
       var del = document.createElement('button'); del.className = 'speak'; del.type = 'button'; del.textContent = '✖';
       del.title = 'Retirer cette photo';
       del.style.position = 'absolute'; del.style.top = '-8px'; del.style.right = '-8px'; del.style.padding = '.15rem .4rem';
@@ -250,8 +245,7 @@ rder = '1px solid #34344e';
   function ocrMistral(dataUrl){
     return fetch(OCR_API, {
       method: 'POST',
-      headers:
- { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ image: dataUrl })
     }).then(function(r){
       if (!r.ok) throw new Error('proxy ' + r.status);
@@ -305,8 +299,7 @@ rder = '1px solid #34344e';
   };
 
   var BETA_KEY = 'dysplay-beta-v1';
-  function loadBeta(){ try { re
-turn JSON.parse(localStorage.getItem(BETA_KEY) || '[]'); } catch(e){ return []; } }
+  function loadBeta(){ try { return JSON.parse(localStorage.getItem(BETA_KEY) || '[]'); } catch(e){ return []; } }
   function saveBeta(a){ try { localStorage.setItem(BETA_KEY, JSON.stringify(a)); } catch(e){} }
   var betaOut = document.getElementById('betaOut');
   function renderBeta(){
@@ -341,8 +334,7 @@ turn JSON.parse(localStorage.getItem(BETA_KEY) || '[]'); } catch(e){ return []; 
     var a = loadBeta();
     if (!a.length) { alert('Rien à exporter.'); return; }
     var lines = ['DysPlay — Chat BetaTest', '=======================', ''];
-    a.slice().
-reverse().forEach(function(e){
+    a.slice().reverse().forEach(function(e){
       lines.push('[' + new Date(e.date).toLocaleString('fr-FR') + '] ' + e.type.toUpperCase());
       lines.push(e.text);
       lines.push('');

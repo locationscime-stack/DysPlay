@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a12">
 <title>DysPlay — Comprendre les consignes</title>
-<link rel="stylesheet" href="css/style.css?v=10">
+<link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
 <header class="top">
@@ -15,7 +15,6 @@
     <button class="chip" id="btnVoice">🎙️ Voix</button>
     <button class="chip" id="btnFontUp">A+</button>
     <button class="chip" id="btnFontDown">A−</button>
-    <span class="chip" id="globalTrial" style="cursor:default">🧪 Test API…</span>
   </div>
 </header>
 <nav class="tabs">
@@ -42,7 +41,8 @@
   </section>
   <section id="sec-photo" class="sec">
     <label class="lbl" for="inpPhotos">Prends en photo un exercice ou un cours (1 à 5 photos) :</label>
-    <input id="inpPhotos" type="file" accept="image/*" capture="environment" multiple style="w
+    <input 
+id="inpPhotos" type="file" accept="image/*" capture="environment" multiple style="w
 idth:100%;margin:.3rem 0 .8rem">
     <select id="selOcr" class="sel">
       <option value="mistral">🤖 Scan Mistral (qualité max)</option>
@@ -69,9 +69,9 @@ idth:100%;margin:.3rem 0 .8rem">
     </div>
   </section>
 </main>
-<footer class="foot">DysPlay v1 · L'original reste toujours affiché</footer>
+<footer class="foot"><span id="footTrial">🧪 Test API…</span> · DysPlay v1 · L'original reste toujours affiché</footer>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<script src="js/data.js?v=10"></script>
-<script src="js/app.js?v=10"></script>
+<script src="js/data.js?v=11"></script>
+<script src="js/app.js?v=11"></script>
 </body>
 </html>
