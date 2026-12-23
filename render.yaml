@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: dysplay-backend
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: MISTRAL_API_KEY
+        sync: false
