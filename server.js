@@ -1,17 +1,12 @@
-// Serveur Render — proxy OCR Mistral pour DysPlay
+// Serveur Render — DysPlay complet : site statique + proxy OCR Mistral
 // Compteur test : le service s'arrete le 22 janvier 2027 (30 jours a partir du 23/12/2026).
 var express = require('express');
+var path = require('path');
 var app = express();
 app.use(express.json({ limit: '15mb' }));
 
-var ALLOWED = 'https://locationscime-stack.github.io';
-app.use(function(req, res, next) {
-  res.setHeader('Access-Control-Allow-Origin', ALLOWED);
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  if (req.method === 'OPTIONS') { res.status(204).end(); return; }
-  next();
-});
+// Site statique servi depuis la racine du repo (index.html, css/, js/)
+app.use(express.static(path.join(__dirname)));
 
 var TRIAL_END = new Date('2027-01-22T00:00:00Z').getTime();
 var calls = 0;
@@ -52,7 +47,5 @@ app.post('/api/ocr', async function(req, res) {
   }
 });
 
-app.get('/', function(req, res) { res.send('DysPlay backend OK'); });
-
 var port = process.env.PORT || 3000;
-app.listen(port, function() { console.log('Backend DysPlay sur le port ' + port); });
+app.listen(port, function() { console.log('DysPlay sur le port ' + port); });
