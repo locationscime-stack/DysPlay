@@ -180,6 +180,18 @@
   var photoStatus = document.getElementById('photoStatus');
   var photoOut = document.getElementById('photoOut');
   var btnPhotoAnalyse = document.getElementById('btnPhotoAnalyse');
+  function updateTrial(){
+    fetch(OCR_API.replace('/api/ocr', '/api/status')).then(function(r){ return r.json(); }).then(function(j){
+      var el = document.getElementById('photoTrial');
+      if (!el) return;
+      if (j.active) el.textContent = '🧪 Test API : ' + j.joursRestants + ' jour' + (j.joursRestants > 1 ? 's' : '') + ' restant' + (j.joursRestants > 1 ? 's' : '') + ' · ' + j.appels + ' appel' + (j.appels > 1 ? 's' : '');
+      else el.textContent = '⛔ Période de test terminée : le scan Mistral est coupé. Utilise le scan local.';
+    }).catch(function(){
+      var el = document.getElementById('photoTrial');
+      if (el) el.textContent = 'Compteur test : proxy injoignable (réveil Render…).';
+    });
+  }
+  updateTrial();
   function renderThumbs(){
     photoThumbs.innerHTML = '';
     photos.forEach(function(p, i){
@@ -257,6 +269,7 @@
       if (i >= photos.length) {
         photoStatus.textContent = 'Analyse terminée. Vérifie le texte détecté, corrige-le si besoin, puis mets-le en forme.';
         btnPhotoAnalyse.disabled = false;
+        updateTrial();
         return;
       }
       var idx = i++;
