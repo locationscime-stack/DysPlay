@@ -1,1 +1,12 @@
-successfully downloaded text file (SHA: fc2afea12cc34585680966d0cbf67de5ad55916a)
+{
+  "name": "dysplay-backend",
+  "version": "1.0.0",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
