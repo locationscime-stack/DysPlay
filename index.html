@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a12">
 <title>DysPlay — Comprendre les consignes</title>
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 <header class="top">
@@ -42,6 +42,10 @@
   <section id="sec-photo" class="sec">
     <label class="lbl" for="inpPhotos">Prends en photo un exercice ou un cours (1 à 5 photos) :</label>
     <input id="inpPhotos" type="file" accept="image/*" capture="environment" multiple style="width:100%;margin:.3rem 0 .8rem">
+    <select id="selOcr" class="sel">
+      <option value="mistral">🤖 Scan Mistral (qualité max, nécessite le proxy)</option>
+      <option value="local">📴 Scan local (hors ligne, Tesseract)</option>
+    </select>
     <div id="photoThumbs" style="display:flex;gap:.8rem;flex-wrap:wrap"></div>
     <button class="btn big" id="btnPhotoAnalyse" style="margin-top:.8rem">🔍 Analyser les photos</button>
     <div id="photoStatus" class="vex" style="margin-top:.6rem"></div>
@@ -64,7 +68,7 @@
 </main>
 <footer class="foot">DysPlay v1 · L'original reste toujours affiché</footer>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<script src="js/data.js?v=4"></script>
-<script src="js/app.js?v=4"></script>
+<script src="js/data.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
 </body>
 </html>

@@ -173,6 +173,7 @@
     buildSteps(clairOut, splitSteps(document.getElementById('txtConsigne').value), document.getElementById('txtConsigne').value);
   };
 
+  var OCR_API = 'https://REMP_L_URL_DU_PROXY.vercel.app/api/ocr';
   var photos = [];
   var inpPhotos = document.getElementById('inpPhotos');
   var photoThumbs = document.getElementById('photoThumbs');
@@ -226,12 +227,32 @@
     c.appendChild(h); c.appendChild(ta); c.appendChild(b);
     photoOut.appendChild(c);
   }
+  function ocrMistral(dataUrl){
+    return fetch(OCR_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: dataUrl })
+    }).then(function(r){
+      if (!r.ok) throw new Error('proxy ' + r.status);
+      return r.json();
+    }).then(function(j){
+      if (!j.text) throw new Error('reponse vide');
+      return j.text;
+    });
+  }
+  function ocrLocal(dataUrl){
+    if (!window.Tesseract) return Promise.reject(new Error('tesseract absent'));
+    return window.Tesseract.recognize(dataUrl, 'fra').then(function(res){
+      return (res && res.data && res.data.text ? res.data.text : '').replace(/[ \t]+\n/g, '\n').trim();
+    });
+  }
   btnPhotoAnalyse.onclick = function(){
     if (!photos.length) { alert('Ajoute d\u2019abord une photo.'); return; }
-    if (!window.Tesseract) { photoStatus.textContent = 'Le moteur de lecture de photos n\u2019est pas chargé. Connecte-toi à internet puis recharge la page (téléchargement uniquement au premier usage).'; return; }
+    var moteur = document.getElementById('selOcr').value;
     btnPhotoAnalyse.disabled = true;
     photoOut.innerHTML = '';
     var i = 0;
+    var mode = moteur;
     function next(){
       if (i >= photos.length) {
         photoStatus.textContent = 'Analyse terminée. Vérifie le texte détecté, corrige-le si besoin, puis mets-le en forme.';
@@ -239,15 +260,28 @@
         return;
       }
       var idx = i++;
-      photoStatus.textContent = 'Lecture de la photo ' + idx + '/' + photos.length + '… (quelques secondes)';
-      window.Tesseract.recognize(photos[idx].dataUrl, 'fra').then(function(res){
-        var txt = (res && res.data && res.data.text ? res.data.text : '').replace(/[ \t]+\n/g, '\n').trim();
+      photoStatus.textContent = (mode === 'mistral' ? '🤖 Scan Mistral' : '📴 Scan local') + ' — photo ' + (idx + 1) + '/' + photos.length + '…';
+      var ocr = mode === 'mistral' ? ocrMistral(photos[idx].dataUrl) : ocrLocal(photos[idx].dataUrl);
+      ocr.then(function(txt){
         addPhotoCard(idx, txt);
         next();
       }).catch(function(){
-        addPhotoCard(idx, '');
-        next();
+        if (mode === 'mistral') {
+          photoStatus.textContent = 'Proxy Mistral indisponible — bascule sur le scan local (Tesseract).';
+          mode = 'local';
+        }
+        ocrLocal(photos[idx].dataUrl).then(function(txt){
+          addPhotoCard(idx, txt);
+          next();
+        }).catch(function(){
+          addPhotoCard(idx, '');
+          next();
+        });
       });
+    }
+    if (mode === 'mistral' && OCR_API.indexOf('REMP_') !== -1) {
+      photoStatus.textContent = 'URL du proxy non configurée — bascule sur le scan local (Tesseract).';
+      mode = 'local';
     }
     next();
   };
