@@ -1,1 +1,11 @@
-successfully downloaded text file (SHA: 3d3309e71dcf1a728b6cabacc503b9941940f0f9)
+services:
+  - type: web
+    name: dysplay-backend
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: DYSPLAY_MISTRAL_API_KEY
+        sync: false
