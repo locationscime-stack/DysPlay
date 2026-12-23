@@ -17,7 +17,7 @@ window.DYS = {
     { v: 'souligner', ic: '🖊️', def: 'Passer une ligne sous le mot pour le rendre visible.', ex: 'Souligne les verbes de la consigne.' }
   ],
   lexiques: {
-    pc5: { name: 'Physique-Chimie 5e', words: [
+    pc5: { name: 'Physique-Chimie 5e (exemple)', words: [
       { m: 'palier', d: 'Sur le graphique, un trait horizontal : la température ne change pas pendant le changement d’état d’un corps pur.' },
       { m: 'espèce chimique', d: 'Une substance faite de molécules identiques, comme l’eau ou l’éthanol.' },
       { m: 'corps pur', d: 'Une substance toute seule, pas mélangée. C’est seulement pour lui qu’on voit un palier.' },
@@ -25,16 +25,6 @@ window.DYS = {
       { m: 'solvant', d: 'Le liquide qui dissout, souvent l’eau.' },
       { m: 'solution saturée', d: 'Le solvant ne peut plus dissoudre : l’excès de soluté reste au fond.' },
       { m: 'déplacement d’eau', d: 'Méthode pour recueillir un gaz : il monte en bulles dans un tube retourné plein d’eau.' }
-    ]},
-    esp5: { name: 'Espagnol 5e — El Día de los Muertos', words: [
-      { m: 'la Catrina', d: 'Personnage féminin emblématique : grand chapeau, robe longue, visage peint en squelette.' },
-      { m: 'el altar', d: 'La table décorée pour accueillir les morts : photos, bougies, fleurs, nourriture.' },
-      { m: 'el copal', d: 'Encens traditionnel qu’on brûle sur l’autel.' },
-      { m: 'el papel picado', d: 'Papier découpé coloré qui décore la fête.' },
-      { m: 'la ofrenda', d: 'L’offrande : ce qu’on dépose sur l’autel pour le défunt.' },
-      { m: 'la calavera de azúcar', d: 'Crâne en sucre, sucrerie de la fête.' },
-      { m: 'alegre', d: 'Joyeux : la fête n’est pas triste, sino alegre.' },
-      { m: 'disfrazarse', d: 'Se déguiser : los mexicanos se disfrazan de esqueleto.' }
     ]}
   }
 };
