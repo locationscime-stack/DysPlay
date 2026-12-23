@@ -173,7 +173,7 @@
     buildSteps(clairOut, splitSteps(document.getElementById('txtConsigne').value), document.getElementById('txtConsigne').value);
   };
 
-  var OCR_API = 'https://REMP_L_URL_DU_PROXY.vercel.app/api/ocr';
+  var OCR_API = 'https://dysplay-nvhl.onrender.com/api/ocr';
   var photos = [];
   var inpPhotos = document.getElementById('inpPhotos');
   var photoThumbs = document.getElementById('photoThumbs');
@@ -278,10 +278,6 @@
           next();
         });
       });
-    }
-    if (mode === 'mistral' && OCR_API.indexOf('REMP_') !== -1) {
-      photoStatus.textContent = 'URL du proxy non configurée — bascule sur le scan local (Tesseract).';
-      mode = 'local';
     }
     next();
   };
